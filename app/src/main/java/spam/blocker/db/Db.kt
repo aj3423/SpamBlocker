@@ -426,6 +426,7 @@ class Db private constructor(
             // 3. add column `channel`
             addColumnIfNotExist(db, TABLE_NUMBER_RULE, COLUMN_CHANNEL_ID, "TEXT")
             addColumnIfNotExist(db, TABLE_CONTENT_RULE, COLUMN_CHANNEL_ID, "TEXT")
+            addColumnIfNotExist(db, TABLE_QUICK_COPY_RULE, COLUMN_CHANNEL_ID, "TEXT")
 
             // 4. Migrate data from `importance` to `channel`
             db.execSQL("""
