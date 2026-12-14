@@ -90,9 +90,10 @@ abstract class BasicTable<T>(
         whereParams: Array<String>? = null,
         groupBy: String? = null,
         orderBy: String? = null,
-        limit: Int? = null
+        limit: Int? = null,
+        columns: String = "*",
     ): List<T> {
-        var sql = "SELECT * FROM $tableName"
+        var sql = "SELECT $columns FROM $tableName"
 
         whereClause?.let { sql += " WHERE $it" }
         groupBy?.let { sql += " GROUP BY $it" }

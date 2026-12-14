@@ -54,7 +54,7 @@ open class HistoryViewModel(
         }
 
         records.addAll(
-            table.listRecords(ctx)
+            table.listRecords(ctx, withFullLog = false)
                 .filter { isVisible(ctx, it, textFilter) }
         )
         selectedIds.retainAll(records.map { it.id }.toSet())

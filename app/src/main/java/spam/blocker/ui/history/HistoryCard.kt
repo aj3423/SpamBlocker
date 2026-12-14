@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,7 +32,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import spam.blocker.G
 import spam.blocker.R
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import spam.blocker.db.CallTable
 import spam.blocker.db.HistoryRecord
+import spam.blocker.db.SmsTable
+import spam.blocker.def.Def
 import spam.blocker.service.checker.parseCheckResultFromDb
 import spam.blocker.ui.M
 import spam.blocker.ui.history.HistoryOptions.forceShowSIM
@@ -94,7 +101,7 @@ fun HistoryCard(
 
                 @Composable
                 fun Avatar(modifier: Modifier) {
-                    val bmpAvatar = contact?.loadAvatar(ctx)
+                    val bmpAvatar = remember(contact) { contact?.loadAvatar(ctx) }
                     if (bmpAvatar != null) {
                         ComposeImage(bmpAvatar.asImageBitmap(), "", modifier = modifier)
                     } else {
@@ -206,14 +213,17 @@ fun HistoryCard(
                                     trigger = trigger,
                                     popupSize = PopupSize(maxWidthPercentage = 0.9f, minWidthDp = 320, maxWidthDp = 1200),
                                 ) {
-                                    val annotatedLog = remember {
-                                        try {
-                                            val t = PermissiveJson.decodeFromString<MarkupText>(
-                                                record.fullScreeningLog?: ""
-                                            )
-                                            t.toAnnotatedString()
-                                        } catch (_: Exception) {
-                                            AnnotatedString("")
+                                    // The list doesn't hold the (possibly huge) log, load and parse it only when opened
+                                    val annotatedLog by produceState(AnnotatedString(""), record.id) {
+                                        value = withContext(Dispatchers.Default) {
+                                            try {
+                                                val log = (if (forType == Def.ForNumber) CallTable() else SmsTable())
+                                                    .getFullScreeningLog(ctx, record.id)
+                                                PermissiveJson.decodeFromString<MarkupText>(log ?: "")
+                                                    .toAnnotatedString()
+                                            } catch (_: Exception) {
+                                                AnnotatedString("")
+                                            }
                                         }
                                     }
                                     Text(
