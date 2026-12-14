@@ -140,8 +140,25 @@ abstract class HistoryTable(
         stmt.bindLong(baseIndex + 13, if (item.anythingWrongReporting) 1 else 0)
     }
 
-    fun listRecords(ctx: Context): List<HistoryRecord> {
-        return listAll(ctx, orderBy = "$COLUMN_TIME DESC")
+    // The full screening log can be very large, skip loading it for the list UI,
+    //  use `getFullScreeningLog()` to load it on demand.
+    fun listRecords(ctx: Context, withFullLog: Boolean = true): List<HistoryRecord> {
+        return listAll(
+            ctx,
+            orderBy = "$COLUMN_TIME DESC",
+            columns = if (withFullLog) "*" else
+                "$COLUMN_ID, $COLUMN_PEER, $COLUMN_CNAP, $COLUMN_TIME, $COLUMN_RESULT, $COLUMN_REASON, " +
+                "$COLUMN_SIM_SLOT, $COLUMN_READ, $COLUMN_IS_TEST, $COLUMN_EXTRA_INFO, $COLUMN_EXPANDED, " +
+                "NULL AS $COLUMN_FULL_SCREENING_LOG, $COLUMN_AUTO_REPORTING_LOG, " +
+                "$COLUMN_ANYTHING_WRONG_SCREENING, $COLUMN_ANYTHING_WRONG_REPORTING"
+        )
+    }
+
+    fun getFullScreeningLog(ctx: Context, id: Long): String? {
+        val sql = "SELECT $COLUMN_FULL_SCREENING_LOG FROM ${tableName()} WHERE $COLUMN_ID = ?"
+        return Db.getInstance(ctx).readableDatabase.rawQuery(sql, arrayOf(id.toString())).use {
+            if (it.moveToFirst()) it.getStringOrNull(0) else null
+        }
     }
 
     fun clearRecordsBeforeTimestamp(ctx: Context, timestamp: Long) : Boolean {

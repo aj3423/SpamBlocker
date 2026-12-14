@@ -105,7 +105,10 @@ fun HistoryList(
                                 left = if (vm.multiSelect.value) null else SwipeInfo(
                                     onSwipe = {
                                         val index = vm.records.indexOfFirst { it.id == record.id }
-                                        val rec = vm.records[index]
+                                        // The list doesn't hold the full screening log, reload it for undelete
+                                        val rec = vm.records[index].let {
+                                            it.copy(fullScreeningLog = vm.table.getFullScreeningLog(ctx, it.id))
+                                        }
 
                                         // 1. delete from db
                                         vm.table.deleteById(ctx, rec.id)
