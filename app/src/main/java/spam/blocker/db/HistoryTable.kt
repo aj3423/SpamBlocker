@@ -146,12 +146,18 @@ abstract class HistoryTable(
         return listAll(
             ctx,
             orderBy = "$COLUMN_TIME DESC",
-            columns = if (withFullLog) "*" else
-                "$COLUMN_ID, $COLUMN_PEER, $COLUMN_CNAP, $COLUMN_TIME, $COLUMN_RESULT, $COLUMN_REASON, " +
-                "$COLUMN_SIM_SLOT, $COLUMN_READ, $COLUMN_IS_TEST, $COLUMN_EXTRA_INFO, $COLUMN_EXPANDED, " +
-                "NULL AS $COLUMN_FULL_SCREENING_LOG, $COLUMN_AUTO_REPORTING_LOG, " +
-                "$COLUMN_ANYTHING_WRONG_SCREENING, $COLUMN_ANYTHING_WRONG_REPORTING"
+            columns = if (withFullLog) "*" else columnsWithoutFullLog(ctx),
         )
+    }
+
+    // All columns of the table, with the full log replaced by NULL.
+    private fun columnsWithoutFullLog(ctx: Context): String {
+        val names = Db.getInstance(ctx).readableDatabase
+            .rawQuery("SELECT * FROM ${tableName()} LIMIT 0", null)
+            .use { it.columnNames }
+        return names.joinToString(", ") {
+            if (it == COLUMN_FULL_SCREENING_LOG) "NULL AS \"$it\"" else "\"$it\""
+        }
     }
 
     fun getFullScreeningLog(ctx: Context, id: Long): String? {
