@@ -116,7 +116,7 @@ fun SettingScreen() {
     val testingTrigger = rememberSaveable { mutableStateOf(false) }
     TestDialog(testingTrigger)
 
-    // Hide FAB when scrolled to the bottom
+    // Hide FAB while scrolling or when scrolled to the bottom
     val scrollState = rememberScrollState()
     val bottomReached by remember {
         derivedStateOf {
@@ -174,7 +174,7 @@ fun SettingScreen() {
     FabWrapper(
         fabRow = { positionModifier ->
             Fab(
-                visible = !bottomReached,
+                visible = !scrollState.isScrollInProgress && !bottomReached,
                 text = if (alsoShowTestButtonLabel) Str(R.string.title_rule_testing) else null,
                 iconId = R.drawable.ic_tube,
                 iconColor = White,
