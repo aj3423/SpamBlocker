@@ -18,6 +18,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import spam.blocker.R
 import spam.blocker.def.Def
 import spam.blocker.ui.M
@@ -45,6 +47,12 @@ fun HistoryList(
 
     val coroutineScope = rememberCoroutineScope()
 
+    // Calculate 1 rule indicator at a time, for better performance on old devices.
+    // The dispatcher guarantees:
+    //   When a row is disposed(not necessarily the right moment it leaves the screen),
+    //   Compose also cancels its effect. So a queued calculation can then be canceled.
+    val dispatcher = remember { Dispatchers.IO.limitedParallelism(1) }
+
     val simCount = remember {
         SimUtils.listSimCards(ctx).size
     }
@@ -65,12 +73,14 @@ fun HistoryList(
 
                     LaunchedEffect(record.id, showIndicator, forceRefreshIndicators) {
                         indicators.value = if (showIndicator)
-                            indicatorChecker(
-                                record.peer,
-                                record.cnap,
-                                record.extraInfo,
-                                record.simSlot
-                            )
+                            withContext(dispatcher) {
+                                indicatorChecker(
+                                    record.peer,
+                                    record.cnap,
+                                    record.extraInfo,
+                                    record.simSlot
+                                )
+                            }
                         else
                             listOf()
                     }
