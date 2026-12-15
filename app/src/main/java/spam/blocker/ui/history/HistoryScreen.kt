@@ -72,14 +72,13 @@ fun HistoryScreen(
         }
     }
 
-    // Hide FABs while scrolling or near the end of longer lists
+    // Hide FAB on scrolling to the last item
     val listState = rememberLazyListState()
     val fabVisible by remember {
         derivedStateOf {
             val lastVisibleIndex = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
             val lastItemIndex = listState.layoutInfo.totalItemsCount - 1
-            !listState.isScrollInProgress &&
-                (lastVisibleIndex < lastItemIndex || listState.firstVisibleItemIndex == 0)
+            lastVisibleIndex < lastItemIndex || listState.firstVisibleItemIndex == 0
         }
     }
 
