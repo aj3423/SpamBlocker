@@ -1,5 +1,6 @@
 package spam.blocker.ui.history
 
+import android.graphics.Bitmap
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
@@ -14,10 +15,12 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import spam.blocker.G
 import spam.blocker.R
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import spam.blocker.db.CallTable
@@ -57,6 +61,7 @@ import spam.blocker.ui.widgets.ResIcon20
 import spam.blocker.ui.widgets.ResImage
 import spam.blocker.ui.widgets.RowVCenterSpaced
 import spam.blocker.ui.widgets.SimCardIcon
+import spam.blocker.util.ContactInfo
 import spam.blocker.util.Contacts
 import spam.blocker.util.MarkupText
 import spam.blocker.util.PermissiveJson
@@ -78,6 +83,7 @@ fun HistoryCard(
     forType: Int,
     record: HistoryRecord,
     indicators: Indicators,
+    avatarDispatcher: CoroutineDispatcher,
     simCount: Int,
     timeColors: List<FreshnessColor>?,
     modifier: Modifier,
@@ -97,13 +103,22 @@ fun HistoryCard(
                 modifier = modifier.padding(8.dp)
             ) {
                 val r = remember(record.result, record.reason) { parseCheckResultFromDb(ctx, record.result, record.reason) }
-                val contact = remember(record.peer) { Contacts.findContactByRawNumber(ctx, record.peer) }
+                var contact by remember(record.peer) { mutableStateOf<ContactInfo?>(null) }
+                var bmpAvatar by remember(record.peer) { mutableStateOf<Bitmap?>(null) }
+                LaunchedEffect(record.peer) {
+                    val (found, avatar) = withContext(avatarDispatcher) {
+                        val found = Contacts.findContactByRawNumber(ctx, record.peer)
+                        found to found?.loadAvatar(ctx)
+                    }
+                    contact = found
+                    bmpAvatar = avatar
+                }
 
                 @Composable
                 fun Avatar(modifier: Modifier) {
-                    val bmpAvatar = remember(contact) { contact?.loadAvatar(ctx) }
-                    if (bmpAvatar != null) {
-                        ComposeImage(bmpAvatar.asImageBitmap(), "", modifier = modifier)
+                    val avatar = bmpAvatar
+                    if (avatar != null) {
+                        ComposeImage(avatar.asImageBitmap(), "", modifier = modifier)
                     } else {
                         // Use the hash code as color
                         val toHash = contact?.name ?: record.peer

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -20,9 +21,10 @@ fun AppIcon(
     modifier: Modifier = Modifier,
 ) {
     val ctx = LocalContext.current
+    val icon = remember(ctx, pkgName) { AppInfo.fromPackage(ctx, pkgName).icon }
 
     DrawableImage(
-        AppInfo.fromPackage(ctx, pkgName).icon,
+        icon,
         modifier = modifier
             .size(24.dp)
             .padding(start = 2.dp)

@@ -51,7 +51,8 @@ fun HistoryList(
     // The dispatcher guarantees:
     //   When a row is disposed(not necessarily the right moment it leaves the screen),
     //   Compose also cancels its effect. So a queued calculation can then be canceled.
-    val dispatcher = remember { Dispatchers.IO.limitedParallelism(1) }
+    val indicatorDispatcher = remember { Dispatchers.IO.limitedParallelism(1) }
+    val avatarDispatcher = remember { Dispatchers.IO.limitedParallelism(1) }
 
     val simCount = remember {
         SimUtils.listSimCards(ctx).size
@@ -69,11 +70,11 @@ fun HistoryList(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 itemsIndexed(items = vm.records, key = { _, it -> it.id }) { index, record ->
-                    val indicators = remember { mutableStateOf(listOf<Indicator>()) }
+                    val indicators = remember(showIndicator) { mutableStateOf(listOf<Indicator>()) }
 
-                    LaunchedEffect(record.id, showIndicator, forceRefreshIndicators) {
-                        indicators.value = if (showIndicator)
-                            withContext(dispatcher) {
+                    if (showIndicator) {
+                        LaunchedEffect(record.id, forceRefreshIndicators) {
+                            indicators.value = withContext(indicatorDispatcher) {
                                 indicatorChecker(
                                     record.peer,
                                     record.cnap,
@@ -81,8 +82,7 @@ fun HistoryList(
                                     record.simSlot
                                 )
                             }
-                        else
-                            listOf()
+                        }
                     }
                     HistoryContextMenuWrapper(vm, record) { contextMenuExpanded ->
                         key(vm.multiSelect.value) {
@@ -142,6 +142,7 @@ fun HistoryList(
                                     forType = vm.forType,
                                     record = if (vm.multiSelect.value && record.expanded) record.copy(expanded = false) else record,
                                     indicators = indicators.value,
+                                    avatarDispatcher = avatarDispatcher,
                                     simCount = simCount,
                                     timeColors = if (showHistoryTimeColor.value) historyTimeColors else null,
                                     selected = record.id in vm.selectedIds,
