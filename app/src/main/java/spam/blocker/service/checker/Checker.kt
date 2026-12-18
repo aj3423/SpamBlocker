@@ -368,6 +368,7 @@ class Checker { // for namespace only
                 return ret
             }
 
+            logger?.debug(BySTIR.describeStatus(ctx, stir))
             return null
         }
     }
