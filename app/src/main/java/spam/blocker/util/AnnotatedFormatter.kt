@@ -5,6 +5,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
+import spam.blocker.G
 
 fun String.A(color: Color = Color.Unspecified): AnnotatedString =
     AnnotatedString(this, SpanStyle(color = color))
@@ -15,6 +16,17 @@ fun AnnotatedString.A(color: Color = Color.Unspecified): AnnotatedString =
             append(this@A)
         }
     }
+
+fun AnnotatedString.appendLine(
+    message: AnnotatedString,
+): AnnotatedString = buildAnnotatedString {
+    append(this@appendLine)
+    if (this@appendLine.isNotEmpty()) {
+        append('\n')
+    }
+    append(message)
+}
+
 
 fun String.formatAnnotated(vararg args: AnnotatedString): AnnotatedString {
     return buildAnnotatedString {

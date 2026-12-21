@@ -74,12 +74,7 @@ class JetpackTextLogger(
     private val text: MutableState<AnnotatedString>,
 ) : ILogger {
     private fun output(message: String, defaultColor: Color) {
-        text.value = buildAnnotatedString {
-            append(text.value) // Append the existing text
-            withStyle(style = SpanStyle(color = defaultColor)) {
-                append("$message\n")
-            }
-        }
+        text.value = text.value.appendLine(message.A(defaultColor))
     }
 
     override fun debug(message: String) = output(message, G.palette.textGrey)

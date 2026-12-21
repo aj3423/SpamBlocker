@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
@@ -46,7 +47,6 @@ import spam.blocker.ui.widgets.GreyLabel
 import spam.blocker.ui.widgets.InitFile
 import spam.blocker.ui.widgets.MIME_GZ
 import spam.blocker.ui.widgets.PopupDialog
-import spam.blocker.ui.widgets.ResIcon
 import spam.blocker.ui.widgets.Str
 import spam.blocker.ui.widgets.StrokeButton
 import spam.blocker.util.A
@@ -66,6 +66,7 @@ import spam.blocker.ui.widgets.StrInputBox
 import spam.blocker.util.Algorithm
 import spam.blocker.util.BackupUtils
 import spam.blocker.util.Lambda
+import spam.blocker.util.appendLine
 import spam.blocker.util.spf
 import spam.blocker.util.toFolderDisplayName
 import java.time.LocalDate
@@ -82,41 +83,41 @@ fun missingBotSafUris(bots: List<Bot>) : List<Uri> {
 }
 
 
-@Composable
-private fun OperationResultDialog(
-    trigger: MutableState<Boolean>,
-    succeeded: Boolean,
-    successMsgId: Int,
-    failMsgId: Int,
-    errorStr: String?,
-    extraContent: (@Composable () -> Unit)? = null,
-    onDismiss: (() -> Unit)? = null,
-) {
-    val C = G.palette
-    PopupDialog(
-        trigger = trigger,
-        icon = {
-            ResIcon(
-                iconId = if (succeeded) R.drawable.ic_check_green else R.drawable.ic_fail_red,
-                color = if (succeeded) C.success else C.error,
-            )
-        },
-        content = {
-            Text(
-                Str(if (succeeded) successMsgId else failMsgId),
-                color = C.textGrey,
-                fontWeight = FontWeight.SemiBold,
-            )
-            if (!succeeded && !errorStr.isNullOrEmpty()) {
-                Text(errorStr, color = C.error)
-            }
-            if (succeeded && extraContent != null) {
-                extraContent()
-            }
-        },
-        onDismiss = onDismiss,
-    )
-}
+//@Composable
+//private fun ProgressDialog(
+//    trigger: MutableState<Boolean>,
+//    succeeded: Boolean,
+//    successMsgId: Int,
+//    failMsgId: Int,
+//    errorStr: String?,
+//    extraContent: (@Composable () -> Unit)? = null,
+//    onDismiss: (() -> Unit)? = null,
+//) {
+//    val C = G.palette
+//    PopupDialog(
+//        trigger = trigger,
+//        icon = {
+//            ResIcon(
+//                iconId = if (succeeded) R.drawable.ic_check_green else R.drawable.ic_fail_red,
+//                color = if (succeeded) C.success else C.error,
+//            )
+//        },
+//        content = {
+//            Text(
+//                Str(if (succeeded) successMsgId else failMsgId),
+//                color = C.textGrey,
+//                fontWeight = FontWeight.SemiBold,
+//            )
+//            if (!succeeded && !errorStr.isNullOrEmpty()) {
+//                Text(errorStr, color = C.error)
+//            }
+//            if (succeeded && extraContent != null) {
+//                extraContent()
+//            }
+//        },
+//        onDismiss = onDismiss,
+//    )
+//}
 
 @Composable
 private fun CategoryButtons(
@@ -303,37 +304,17 @@ fun ExportButton() {
 
     var isEncryptionEnabled by remember { mutableStateOf(spfTemporary.encryptBackup) }
 
-    var succeeded by remember { mutableStateOf(false) }
-    var errorStr by remember { mutableStateOf<String?>(null) }
-    val resultTrigger = rememberSaveable { mutableStateOf(false) }
+    val progressTrigger = rememberSaveable { mutableStateOf(false) }
+    var progress by remember { mutableStateOf(buildAnnotatedString {  }) }
 
-    if (resultTrigger.value) {
-        OperationResultDialog(
-            trigger = resultTrigger,
-            succeeded = succeeded,
-            successMsgId = R.string.exported_successfully,
-            failMsgId = R.string.export_fail,
-            errorStr = errorStr,
+    if (progressTrigger.value) {
+        PopupDialog(
+            trigger = progressTrigger,
+            content = { Text(progress) },
         )
     }
 
-    // Show a dialog for exporting database numbers, it can take long
-    val progressTrigger = remember { mutableStateOf(false) }
-    PopupDialog(
-        trigger = progressTrigger,
-        // the dialog cannot be dismissed by tapping around, it will only disappear when the export is done
-        manuallyDismissable = false
-    ) {
-        val total = remember { SpamTable.count(ctx) }
-        val estimate = remember { total/100_000 } // 100k numbers per second
-
-        Text(Str(R.string.exporting_database).formatAnnotated(
-            "$total".A(C.infoBlue), "$estimate".A(C.infoBlue)
-        ))
-    }
-
     // Show a system file chooser
-
     @SuppressLint("LocalContextGetResourceValueCall")
     fun chooseExportFile(categories: CategorySelection) {
         val includeSpamDB = categories.isSelected(Category.SPAM_NUMBERS)
@@ -347,7 +328,16 @@ fun ExportButton() {
             "SpamBlocker.${ymd}.gz"
         }
 
-        if (includeSpamDB) progressTrigger.value = true
+        if (includeSpamDB) {
+            val total = SpamTable.count(ctx)
+            val estimate = total/100_000 // 100k numbers per second
+
+            progress = progress.appendLine(
+                ctx.getString(R.string.exporting_database).formatAnnotated(
+                    "$total".A(C.infoBlue), "$estimate".A(C.infoBlue)
+                ).A()
+            )
+        }
 
         // prepare file content
         val curr = Configs()
@@ -366,11 +356,18 @@ fun ExportButton() {
                 rememberDirTag = Backup_Last_Dir_Tag,
             ),
             onResult = { uri ->
-                if (includeSpamDB) progressTrigger.value = false
                 if (uri != null) {
-                    errorStr = writeDataToUri(ctx, uri, data)
-                    succeeded = errorStr == null
-                    resultTrigger.value = true
+                    val errorStr = writeDataToUri(ctx, uri, data)
+                    val success = errorStr == null
+                    progress = progress.appendLine(
+                        ctx.getString(if(success) R.string.exported_successfully else R.string.export_fail)
+                            .A(if(success) C.success else C.error)
+                    )
+                    if (!success) {
+                        progress = progress.appendLine(
+                            errorStr.A(C.error)
+                        )
+                    }
                 }
             }
         )
@@ -402,6 +399,10 @@ fun ExportButton() {
                 }
                 StrokeButton(Str(R.string.export), color = C.teal200) {
                     coroutine.launch(IO) {
+
+                        progress = "".A() // clear previous result
+                        progressTrigger.value = true
+
                         chooseExportFile(selectedCategories)
                     }
                 }
@@ -427,22 +428,27 @@ fun ImportButton() {
     var errorStr by remember { mutableStateOf("") }
 
     val resultTrigger = rememberSaveable { mutableStateOf(false) }
+
     var missingGlobalPermissions by remember { mutableStateOf("") }
     val missingBotSafUris = remember { mutableStateListOf<Uri>() }
 
     if (resultTrigger.value) {
-        OperationResultDialog(
+        PopupDialog(
             trigger = resultTrigger,
-            succeeded = succeeded,
-            successMsgId = R.string.imported_successfully,
-            failMsgId = R.string.import_fail,
-            errorStr = errorStr,
             onDismiss = {
                 if (succeeded) {
                     Launcher.restartProcess(ctx)
                 }
             },
-            extraContent = {
+            content = {
+                Text(
+                    Str(if (succeeded) R.string.imported_successfully else R.string.import_fail),
+                    color = if (succeeded) C.success else C.error,
+                )
+                if (!succeeded && !errorStr.isNullOrEmpty()) {
+                    Text(errorStr, color = C.error)
+                }
+
                 if (missingGlobalPermissions.isNotEmpty() || missingBotSafUris.isNotEmpty()) {
                     // 1. System permissions
                     val prevNames = missingGlobalPermissions
