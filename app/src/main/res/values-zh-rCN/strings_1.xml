@@ -34,6 +34,8 @@
     <string name="regex_settings">正则表达式设置</string>
     <string name="backup">备份</string>
     <string name="import_">导入</string>
+    <string name="import_rules">导入规则</string>
+    <string name="help_import_rules">此导入仅替换号码规则和短信规则（全量替换），不触碰其他规则或设置字段</string>
     <string name="export">导出</string>
     <string name="config_json">配置 JSON</string>
     <string name="imported_successfully">导入成功</string>

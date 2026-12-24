@@ -37,6 +37,7 @@ import kotlinx.coroutines.CoroutineScope
 import spam.blocker.Events
 import spam.blocker.G
 import spam.blocker.R
+import spam.blocker.config.Configs
 import spam.blocker.db.RegexRule
 import spam.blocker.db.ruleTableForType
 import spam.blocker.def.Def.ForNumber
@@ -45,9 +46,11 @@ import spam.blocker.def.Def.ForSms
 import spam.blocker.ui.M
 import spam.blocker.ui.maxScreenHeight
 import spam.blocker.ui.screenHeightDp
+import spam.blocker.ui.setting.LabeledRow
 import spam.blocker.ui.slightDiff
 import spam.blocker.ui.widgets.ColumnSpaced
 import spam.blocker.ui.widgets.ConfigExportDialog
+import spam.blocker.ui.widgets.ConfigImportDialog
 import spam.blocker.ui.widgets.DividerItem
 import spam.blocker.ui.widgets.DropdownWrapper
 import spam.blocker.ui.widgets.GreyIcon20
@@ -178,6 +181,34 @@ fun RegexSettingsPopup(
                 }
             }
         )
+    }
+}
+
+@Composable
+fun RegexRulesImportRow() {
+    val ctx = LocalContext.current
+    val importTrigger = remember { mutableStateOf(false) }
+    if (importTrigger.value) {
+        ConfigImportDialog(
+            trigger = importTrigger,
+        ) { configJson ->
+            val configs = Configs.decodeFromJson(configJson)
+            if (configs.numberRules == null && configs.contentRules == null) {
+                throw IllegalArgumentException("Missing numberRules/contentRules")
+            }
+            configs.numberRules?.apply(ctx)
+            configs.contentRules?.apply(ctx)
+            G.NumberRuleVM.reloadDb(ctx)
+            G.ContentRuleVM.reloadDb(ctx)
+        }
+    }
+    LabeledRow(
+        labelId = R.string.import_rules,
+        helpTooltip = ctx.getString(R.string.help_import_rules),
+    ) {
+        StrokeButton(label = Str(R.string.import_), color = G.palette.infoBlue) {
+            importTrigger.value = true
+        }
     }
 }
 

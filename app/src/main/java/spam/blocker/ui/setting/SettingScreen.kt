@@ -82,6 +82,7 @@ import spam.blocker.ui.setting.regex.PushAlertSummary
 import spam.blocker.ui.setting.regex.PushAlertViewModel
 import spam.blocker.ui.setting.regex.RegexHeader
 import spam.blocker.ui.setting.regex.RegexList
+import spam.blocker.ui.setting.regex.RegexRulesImportRow
 import spam.blocker.ui.setting.regex.RegexSummary
 import spam.blocker.ui.setting.regex.RegexViewModel
 import spam.blocker.ui.setting.regex.SmsAlert
@@ -283,6 +284,8 @@ fun SettingScreen() {
                                     }
                                 }
                             }
+
+                            RegexRulesImportRow()
 
                             // Push Alert
                             LaunchedEffect(true) { PushAlertViewModel.reloadDbAndOptions(ctx) }

@@ -34,6 +34,8 @@
     <string name="regex_settings">Regex Settings</string>
     <string name="backup">Backup</string>
     <string name="import_">Import</string>
+    <string name="import_rules">Import Rules</string>
+    <string name="help_import_rules">This import only replaces Number Rules and Message Rules (full replacement); it does not touch other rules or settings fields.</string>
     <string name="export">Export</string>
     <string name="config_json">Configuration JSON</string>
     <string name="imported_successfully">Imported successfully</string>

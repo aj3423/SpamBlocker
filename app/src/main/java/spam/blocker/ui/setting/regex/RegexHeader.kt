@@ -14,6 +14,9 @@ import androidx.compose.ui.platform.LocalContext
 import spam.blocker.Events
 import spam.blocker.G
 import spam.blocker.R
+import spam.blocker.config.Configs
+import spam.blocker.config.ContentRules
+import spam.blocker.config.NumberRules
 import spam.blocker.db.RegexRule
 import spam.blocker.db.defaultRegexRuleByType
 import spam.blocker.def.Def
@@ -86,11 +89,26 @@ fun RegexHeader(
         ConfigImportDialog(
             trigger = importTrigger,
         ) { configJson ->
-            val newRule = PermissiveJson.decodeFromString<RegexRule>(configJson).copy(id = 0)
-
-            // 1. add to db
-            vm.table.addNew(ctx, newRule)
-            // 2. reload UI
+            when (forType) {
+                Def.ForNumber, Def.ForSms -> {
+                    val configs = Configs.decodeFromJson(configJson)
+                    val imported = if (forType == Def.ForNumber) {
+                        configs.numberRules ?: NumberRules().apply {
+                            rules.add(PermissiveJson.decodeFromString<RegexRule>(configJson))
+                        }
+                    } else {
+                        configs.contentRules ?: ContentRules().apply {
+                            rules.add(PermissiveJson.decodeFromString<RegexRule>(configJson))
+                        }
+                    }
+                    imported.append(ctx)
+                }
+                else -> {
+                    val newRule = PermissiveJson.decodeFromString<RegexRule>(configJson).copy(id = 0)
+                    vm.table.addNew(ctx, newRule)
+                }
+            }
+            // reload UI
             vm.reloadDb(ctx)
         }
     }

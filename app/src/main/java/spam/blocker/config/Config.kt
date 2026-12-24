@@ -8,6 +8,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromStream
+import kotlinx.serialization.json.decodeFromString
 import kotlinx.serialization.json.encodeToStream
 import spam.blocker.G
 import spam.blocker.R
@@ -756,6 +757,16 @@ abstract class PatternRules : IConfig {
             tbl.addWithId(ctx, it)
         }
     }
+
+    fun append(ctx: Context) {
+        val tbl = table()
+        val existing = tbl.listAll(ctx).map { it.pattern }.toMutableSet()
+        rules.forEach { rule ->
+            if (rule.pattern.isNotEmpty() && existing.add(rule.pattern)) {
+                tbl.addNew(ctx, rule.copy(id = 0))
+            }
+        }
+    }
 }
 
 @Serializable
@@ -1143,6 +1154,10 @@ class Configs {
                     )
                 }
             }
+        }
+
+        fun decodeFromJson(json: String): Configs {
+            return ConfigJson.decodeFromString(Configs.serializer(), json)
         }
     }
 }
