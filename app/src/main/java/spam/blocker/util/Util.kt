@@ -15,6 +15,7 @@ import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.database.Cursor
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.LocaleList
@@ -26,6 +27,7 @@ import android.provider.DocumentsContract
 import android.provider.Settings
 import android.provider.Telephony
 import android.provider.Telephony.Sms
+import android.telecom.TelecomManager
 import android.telephony.TelephonyManager
 import androidx.annotation.RequiresApi
 import androidx.compose.ui.Modifier
@@ -1030,16 +1032,24 @@ object Util {
     }
 
     fun isInCall(ctx: Context): Boolean {
-        if (!Permission.phoneState.isGranted) {
-            return false
+        // 1. Fast permissionless check first
+        val audioManager = ctx.getSystemService(AudioManager::class.java)
+        when (audioManager?.mode) {
+            AudioManager.MODE_IN_CALL,
+            AudioManager.MODE_IN_COMMUNICATION -> return true
         }
 
-        return try {
-            val manager = ctx.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
+        // 2. Official Telecom check when permission is available
+        if (!Permission.phoneState.isGranted) return false
 
-            manager.callState == TelephonyManager.CALL_STATE_OFFHOOK
-        } catch (_: Exception) {
-            loge("isInCall(): no telephony service")
+        return try {
+            val telecomManager = ctx.getSystemService(TelecomManager::class.java)
+            telecomManager?.isInCall == true
+        } catch (e: SecurityException) {
+            logw("isInCall(): telecom restricted: ${e.message}")
+            false
+        } catch (e: Exception) {
+            loge("isInCall(): telecom check failed: ${e.message}")
             false
         }
     }
