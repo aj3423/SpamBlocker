@@ -4,6 +4,7 @@
     <string name="change">שינוי</string>
     <string name="backup_is_encrypted">הגיבוי מוצפן. הזן את המפתח למטה.</string>
     <string name="decrypt_backup_fail">מפתח שגוי או גיבוי פגום.\nפרטים:\n\n %s</string>
+    <string name="decoding_backup">פענוח הגיבוי…</string>
     <string name="perm_read_phone_number">קריאת מספר טלפון</string>
     <string name="multi_select">בחירה מרובה</string>
     <string name="history_selected_count">%d נבחרו</string>

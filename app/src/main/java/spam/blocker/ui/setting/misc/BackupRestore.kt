@@ -423,11 +423,22 @@ fun ExportButton() {
 fun ImportButton() {
     val ctx = LocalContext.current
     val C = G.palette
+    val coroutine = rememberCoroutineScope()
 
     var succeeded by remember { mutableStateOf(false) }
     var errorStr by remember { mutableStateOf("") }
 
     val resultTrigger = rememberSaveable { mutableStateOf(false) }
+
+    val progressTrigger = rememberSaveable { mutableStateOf(false) }
+    var progress by remember { mutableStateOf(buildAnnotatedString {  }) }
+
+    if (progressTrigger.value) {
+        PopupDialog(
+            trigger = progressTrigger,
+            content = { Text(progress) },
+        )
+    }
 
     var missingGlobalPermissions by remember { mutableStateOf("") }
     val missingBotSafUris = remember { mutableStateListOf<Uri>() }
@@ -558,18 +569,39 @@ fun ImportButton() {
         }
     }
 
+    // Decode the backup in the background so that large files won't freeze the UI
+    fun importBytes(bytes: ByteArray) {
+        progress = ctx.getString(R.string.decoding_backup).A()
+        progressTrigger.value = true
+
+        coroutine.launch(IO) {
+            try {
+                processImportBytes(bytes)
+            } finally {
+                progressTrigger.value = false
+            }
+        }
+    }
+
     DecryptKeyDialog(
         trigger = decryptTrigger,
         onOk = { key ->
             val bytes = encryptedBytes
             if (bytes != null) {
-                try {
-                    val decryptedBytes = BackupUtils.decryptBackup(bytes, key)
-                    processImportBytes(decryptedBytes)
-                } catch (e: Exception) {
-                    succeeded = false
-                    errorStr = e.message?.let { ctx.getString(R.string.decrypt_backup_fail).format(it) } ?: ""
-                    resultTrigger.value = true
+                progress = ctx.getString(R.string.decoding_backup).A()
+                progressTrigger.value = true
+
+                coroutine.launch(IO) { // don't freeze the main UI
+                    try {
+                        val decryptedBytes = BackupUtils.decryptBackup(bytes, key)
+                        processImportBytes(decryptedBytes)
+                    } catch (e: Exception) {
+                        succeeded = false
+                        errorStr = e.message?.let { ctx.getString(R.string.decrypt_backup_fail).format(it) } ?: ""
+                        resultTrigger.value = true
+                    } finally {
+                        progressTrigger.value = false
+                    }
                 }
             }
         }
@@ -585,14 +617,16 @@ fun ImportButton() {
             ),
             onResult = { uri ->
                 if (uri != null) {
-                    val bytes = readDataFromUri(ctx, uri)
-                        ?: return@popupRead
+                    coroutine.launch(IO) { // don't freeze the main UI
+                        val bytes = readDataFromUri(ctx, uri)
+                            ?: return@launch
 
-                    if (BackupUtils.isEncrypted(bytes)) {
-                        encryptedBytes = bytes
-                        decryptTrigger.value = true
-                    } else {
-                        processImportBytes(bytes)
+                        if (BackupUtils.isEncrypted(bytes)) {
+                            encryptedBytes = bytes
+                            decryptTrigger.value = true
+                        } else {
+                            importBytes(bytes)
+                        }
                     }
                 }
             }
