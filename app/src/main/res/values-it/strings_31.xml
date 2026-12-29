@@ -34,4 +34,5 @@
         Un <warn><b>!</b></warn> nella cronologia indica che la richiesta è fallita; aggiungi <error>404</error> qui per evitarlo.
         ]]>
     </string>
+    <string name="regex_no_need_anchors">%s iniziale e %s finale non sono necessari</string>
 </resources>

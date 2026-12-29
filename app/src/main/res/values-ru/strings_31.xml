@@ -34,4 +34,5 @@
         Символ <warn><b>!</b></warn> в истории указывает на ошибку запроса, добавьте сюда <error>404</error>, чтобы избежать этого.
         ]]>
     </string>
+    <string name="regex_no_need_anchors">%s в начале и %s в конце не нужны</string>
 </resources>

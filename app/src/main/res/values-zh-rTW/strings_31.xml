@@ -34,4 +34,5 @@
         歷史記錄中的 <warn><b>!</b></warn> 表示請求失敗，在此新增 <error>404</error> 可避免該情況。
         ]]>
     </string>
+    <string name="regex_no_need_anchors">開頭的 %s 和結尾的 %s 不是必需的</string>
 </resources>

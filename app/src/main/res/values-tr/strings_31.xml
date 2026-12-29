@@ -34,4 +34,5 @@
         Geçmiş kaydındaki <warn><b>!</b></warn> isteğin başarısız olduğunu gösterir, bunu önlemek için buraya <error>404</error> ekleyin.
         ]]>
     </string>
+    <string name="regex_no_need_anchors">Baştaki %s ve sondaki %s gerekli değil</string>
 </resources>

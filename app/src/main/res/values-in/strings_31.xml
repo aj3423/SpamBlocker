@@ -34,4 +34,5 @@
         Tanda <warn><b>!</b></warn> di catatan riwayat menunjukkan bahwa permintaan gagal, tambahkan <error>404</error> di sini untuk menghindarinya.
         ]]>
     </string>
+    <string name="regex_no_need_anchors">%s di awal dan %s di akhir tidak diperlukan</string>
 </resources>

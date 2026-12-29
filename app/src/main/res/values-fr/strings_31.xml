@@ -34,4 +34,5 @@
         Un <warn><b>!</b></warn> dans l’historique indique que la requête a échoué ; ajoutez <error>404</error> ici pour éviter cela.
         ]]>
     </string>
+    <string name="regex_no_need_anchors">%s au début et %s à la fin sont inutiles</string>
 </resources>

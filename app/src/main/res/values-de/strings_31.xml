@@ -34,4 +34,5 @@
         Ein <warn><b>!</b></warn> im Verlaufseintrag zeigt an, dass die Anfrage fehlgeschlagen ist; füge hier <error>404</error> hinzu, um dies zu vermeiden.
         ]]>
     </string>
+    <string name="regex_no_need_anchors">%s am Anfang und %s am Ende sind nicht nötig</string>
 </resources>

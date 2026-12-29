@@ -588,6 +588,13 @@ fun RegexInputBox(
         if (regexWildcardNotSupported(lastText)) {
             ret += ctx.getString(R.string.waning_using_wildcard_as_regex).A(C.warning)
         }
+
+        // The app's regex doesn't need the anchors `^` and `$`
+        if (lastText.startsWith("^") || lastText.endsWith("$")) {
+            ret += ctx.getString(R.string.regex_no_need_anchors).formatAnnotated(
+                "^".A(C.infoBlue), "$".A(C.infoBlue)
+            )
+        }
         return ret
     }
 

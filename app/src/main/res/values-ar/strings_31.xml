@@ -34,4 +34,5 @@
         تشير علامة <warn><b>!</b></warn> في سجل السجل إلى فشل الطلب، أضف <error>404</error> هنا لتجنب ذلك.
         ]]>
     </string>
+    <string name="regex_no_need_anchors">لا حاجة إلى %s في البداية و%s في النهاية</string>
 </resources>

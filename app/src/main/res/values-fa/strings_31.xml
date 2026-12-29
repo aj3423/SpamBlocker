@@ -34,4 +34,5 @@
         علامت <warn><b>!</b></warn> در سابقه نشان‌دهنده ناموفق بودن درخواست است، برای جلوگیری از آن <error>404</error> را در اینجا اضافه کنید.
         ]]>
     </string>
+    <string name="regex_no_need_anchors">%s در ابتدا و %s در پایان لازم نیستند</string>
 </resources>

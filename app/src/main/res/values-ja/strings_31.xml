@@ -34,4 +34,5 @@
         履歴の <warn><b>!</b></warn> はリクエストが失敗したことを示します。それを回避するにはここに <error>404</error> を追加してください。
         ]]>
     </string>
+    <string name="regex_no_need_anchors">先頭の %s と末尾の %s は不要です</string>
 </resources>

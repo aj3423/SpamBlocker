@@ -34,4 +34,5 @@
         סימן <warn><b>!</b></warn> ברשומת ההיסטוריה מציין שהבקשה נכשלה, הוסף <error>404</error> כאן כדי למנוע זאת.
         ]]>
     </string>
+    <string name="regex_no_need_anchors">%s בהתחלה ו-%s בסוף אינם נחוצים</string>
 </resources>

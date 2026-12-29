@@ -34,4 +34,5 @@
          A <warn><b>!</b></warn> in the history record indicates that the request failed, add <error>404</error> here to avoid that.
         ]]>
     </string>
+    <string name="regex_no_need_anchors">Leading %s and trailing %s are not needed</string>
 </resources>
