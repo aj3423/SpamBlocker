@@ -31,6 +31,7 @@ import spam.blocker.db.reScheduleBot
 import spam.blocker.def.Def
 import spam.blocker.service.bot.stream.ByteStream
 import spam.blocker.service.bot.stream.ListRuleStream
+import spam.blocker.service.checker.CheckingFrom
 import spam.blocker.service.checker.ICheckResult
 import spam.blocker.service.reporting.listReportableCallAPIs
 import spam.blocker.service.reporting.updateRecordReportLog
@@ -1690,9 +1691,12 @@ class Wait(
     var seconds: Int = 0,
 ) : IPermissiveAction {
     override fun execute(ctx: Context, aCtx: ActionContext): Boolean {
-        aCtx.logger?.debug(ctx.getString(R.string.wait) + " " + ctx.getString(R.string.seconds_template).format(seconds))
-        Thread.sleep((seconds * 1000).toLong())
-
+        val checkingFrom = aCtx.cCtx?.checkingFrom
+        val skipWait = checkingFrom == CheckingFrom.FromHistoryIndicator
+        if (!skipWait) {
+            aCtx.logger?.debug(ctx.getString(R.string.wait) + " " + ctx.getString(R.string.seconds_template).format(seconds))
+            Thread.sleep((seconds * 1000).toLong())
+        }
         return true
     }
 

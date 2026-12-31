@@ -93,7 +93,7 @@ class CallStateReceiver : BroadcastReceiver() {
                     }
 
                     // 2. When the call ends before the hang-up delay, kill the hang-up task,
-                    //  to prevent killing any following calls by mistake.
+                    //  to prevent accidentally killing any subsequent calls.
                     handler.removeCallbacksAndMessages(null)
                 }
             }

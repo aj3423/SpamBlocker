@@ -40,6 +40,7 @@ import spam.blocker.def.Def.isBlocked
 import spam.blocker.service.checker.ByRegexRule
 import spam.blocker.service.checker.Checker
 import spam.blocker.service.checker.Checker.PassedByDefault
+import spam.blocker.service.checker.CheckingFrom
 import spam.blocker.service.checker.IChecker
 import spam.blocker.service.checker.numberRuleToChecker
 import spam.blocker.ui.M
@@ -189,7 +190,8 @@ fun IndicatorsWrapper(
                         rawNumber = number,
                         cnap = cnap,
                         checkers = numberCheckers,
-                        simSlot = simSlot
+                        simSlot = simSlot,
+                        checkingFrom = CheckingFrom.FromHistoryIndicator
                     )
                     val resultType = checkResult.byType
 

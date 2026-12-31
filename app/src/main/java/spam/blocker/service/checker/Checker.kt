@@ -68,6 +68,11 @@ import spam.blocker.util.regexMatches
 import spam.blocker.util.regexMatchesNumber
 import spam.blocker.util.spf
 
+enum class CheckingFrom {
+    FromScreening,
+    FromHistoryIndicator
+}
+
 class CheckContext(
     var rawNumber: String,
     var cnap: String? = null,
@@ -78,6 +83,7 @@ class CheckContext(
     val startTimeMillis: Long = System.currentTimeMillis(),
     val checkers: List<IChecker>,
     var anythingWrong: Boolean = false,
+    val checkingFrom: CheckingFrom = CheckingFrom.FromScreening,
 )
 
 
@@ -1768,6 +1774,7 @@ class Checker { // for namespace only
             callDetails: Call.Details? = null,
             simSlot: Int? = null,
             logger: ILogger? = null,
+            checkingFrom: CheckingFrom = CheckingFrom.FromScreening,
             checkers: List<IChecker> = defaultCallCheckers(ctx),
         ): Triple<ICheckResult, String?, Boolean> {
             val cCtx = CheckContext(
@@ -1777,6 +1784,7 @@ class Checker { // for namespace only
                 logger = logger,
                 checkers = checkers,
                 simSlot = simSlot,
+                checkingFrom = checkingFrom,
             )
             // pre-process the checkers, temporarily modify rules
             Preprocessors.callBots(ctx)
@@ -1835,6 +1843,7 @@ class Checker { // for namespace only
             messageBody: String,
             simSlot: Int? = null,
             logger: ILogger? = null,
+            checkingFrom: CheckingFrom = CheckingFrom.FromScreening,
             checkers: List<IChecker> = defaultSmsCheckers(ctx),
         ): Triple<ICheckResult, String?, Boolean> {
             val cCtx = CheckContext(
@@ -1843,6 +1852,7 @@ class Checker { // for namespace only
                 logger = logger,
                 checkers = checkers,
                 simSlot = simSlot,
+                checkingFrom = checkingFrom,
             )
 
             // pre-process the checkers, temporarily modify rules
