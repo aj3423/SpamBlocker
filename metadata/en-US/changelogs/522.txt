@@ -1,0 +1,4 @@
+Fixed:
+- Vertical scoll triggering horizontal swipe
+- ANR caused by workflow action `Wait`
+- Reduced history scroll stutter
